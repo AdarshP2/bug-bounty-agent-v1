@@ -8,6 +8,7 @@ from collections import Counter
 from .data_source import fetch_programs
 from .github_workflow import discover_github_bounties
 from .models import PLATFORMS, Program
+from .opire_data_source import fetch_opire_rewards
 from .workflow import discover_opportunities
 
 
@@ -34,6 +35,12 @@ def _parser() -> argparse.ArgumentParser:
         dest="preferred_skills",
         help="Preferred skill keyword to match (repeatable)",
     )
+    opire_bounties = commands.add_parser(
+        "opire-bounties",
+        help="List public Opire rewards for manual review",
+    )
+    opire_bounties.add_argument("--limit", type=int, default=25, help="Maximum results (1-100)")
+    opire_bounties.add_argument("--language", help="Filter by reported programming language")
     return parser
 
 
@@ -72,6 +79,29 @@ def main() -> None:
             print(f"  Evidence: {'; '.join(opportunity.evidence)}")
             for note in opportunity.review_notes:
                 print(f"  Review: {note}")
+        return
+
+    if args.command == "opire-bounties":
+        rewards = fetch_opire_rewards(limit=args.limit, language=args.language)
+        if not rewards:
+            print("No Opire rewards matched the requested filters.")
+            return
+        for reward in rewards:
+            reported = reward.reported_reward
+            amount = (
+                "reported amount unknown"
+                if reported is None
+                else f"reported {reported.value:g} {reported.currency or 'currency unknown'}"
+            )
+            print(f"[{amount}] {reward.title}")
+            print(f"  {reward.url}")
+            print(
+                f"  Created: {reward.created_at}; fetched: {reward.fetched_at}; "
+                f"claimers: {reward.claimer_count if reward.claimer_count is not None else 'unknown'}; "
+                f"trying: {reward.trying_count if reward.trying_count is not None else 'unknown'}"
+            )
+            print("  Review: verify the current listing is open and claimable.")
+            print("  Review: confirm funding, eligibility, acceptance, and payout terms.")
         return
 
     if args.command == "opportunities":

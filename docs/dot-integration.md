@@ -20,11 +20,10 @@ payment credentials.
   available plugins and local MCP apps in the desktop app. The user reports
   their Plugins interface offers remote MCP; verify that option remains
   available before deployment.
-- If your account can connect a custom remote server, create the Render web
-  service from `render.yaml`. Render supplies the public HTTPS endpoint; append
-  `/mcp` when connecting it in ChatGPT. Review Render's plan and billing before
-  creating the service. If your account cannot connect remote servers, use the
-  skill with available GitHub plugins or a local desktop connection instead.
+- The repository includes a Render Blueprint configured for the Free web
+  service plan. Create it from the `feat/mcp-connection` branch in your Render
+  account; Render supplies the public HTTPS endpoint, and ChatGPT connects to
+  its `/mcp` path. No service has been created or deployed from this repo.
 - This repository contains deployment configuration, but no Render service,
   endpoint, account, or credentials have been created.
 
@@ -63,6 +62,45 @@ permissions.
    taking any payment/account action. Application drafts may be prepared, but
    the final submission stays with you.
 
+## Free hosting options reviewed
+
+| Provider | Current free option | Fit for this project |
+| --- | --- | --- |
+| Render | Free Python web service; 750 free instance-hours per workspace/month. | **Selected for the prototype.** The existing Blueprint is configured for Free. It sleeps after 15 minutes without inbound traffic and can take about a minute to wake. Filesystem state is ephemeral; this agent stores no server-side user state. |
+| Google Cloud Run | Free monthly request-based quota includes 2 million requests, 180,000 vCPU-seconds, and 360,000 GiB-seconds in the listed baseline region. | Good scale-to-zero alternative, but requires a billing account and can charge beyond the free quota. Not the zero-billing default. |
+| Railway | $0 Free plan with $5/month usage credits; services sleep after 5–10 minutes without outbound traffic. | Possible, but the credits are a usage budget rather than an unlimited always-on service. |
+| Cloudflare Workers | Free tier includes 100,000 requests/day and has Python Workers. | Not a drop-in host: this app currently runs a conventional Python ASGI/Uvicorn server, so it would need a Worker-specific entry point and compatibility testing. |
+
+Render's free service is the simplest fit for this small, on-demand MCP server,
+not a production availability promise. Its free services can restart, sleep,
+and lose local filesystem changes. The 750-hour allowance is shared across the
+workspace; build and bandwidth limits also apply. Review the current dashboard
+usage and billing settings, and do not add a payment method unless you
+understand the spend controls. Do not send periodic keepalive requests to
+prevent sleep.
+
+## Open-source components and alternatives
+
+- The project already uses the MIT-licensed
+  [LangGraph](https://github.com/langchain-ai/langgraph) and official
+  [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), and
+  consumes the MIT-licensed
+  [`bounty-targets-data`](https://github.com/AdarshP2/bounty-targets-data).
+- [`Blackshield-Company/bounty-mcp`](https://github.com/Blackshield-Company/bounty-mcp)
+  is an MIT-licensed Node.js MCP server that searches public GitHub bounty
+  issues and the Opire rewards API. It is a useful reference, but not a full
+  LangGraph paid-work agent and would duplicate this project's Python MCP
+  server. This project now reads Opire's public rewards feed directly instead.
+- [`djadmin/awesome-bug-bounty`](https://github.com/djadmin/awesome-bug-bounty)
+  is a CC0 resource list, not a live paid-work feed or an agent.
+- The live Opire response observed during implementation included reward
+  amounts and claimant/attempt lists but no explicit open/claimable status.
+  The new tool returns aggregate counts only and requires manual verification
+  of current availability, funding, eligibility, and payout terms.
+- This repository currently has no `LICENSE` file. Public visibility alone
+  does not grant permission for others to reuse it; no project license was
+  selected or added.
+
 ## Dot boundaries
 
 The bundled `paid-work-scout` skill instructs the Dot to:
@@ -98,3 +136,10 @@ using it in an application.
 - [Connecting custom MCP servers in ChatGPT](https://help.openai.com/articles/12584461)
 - [OpenAI plugin and MCP server guide](https://developers.openai.com/plugins/build/mcp-server)
 - [OpenAI plugin packaging guide](https://developers.openai.com/plugins/build/plugins)
+- [Render free services](https://render.com/docs/free)
+- [Render Blueprint specification](https://render.com/docs/blueprint-spec)
+- [Google Cloud Run pricing](https://cloud.google.com/run/pricing)
+- [Railway pricing](https://railway.com/pricing)
+- [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+- [Cloudflare Python Workers](https://developers.cloudflare.com/workers/languages/python/)
+- [Opire rewards feed](https://api.opire.dev/rewards)

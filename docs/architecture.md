@@ -29,8 +29,9 @@ repository's `main/data/` directory. `models.py` converts each entry into a
 common `Program` and `Scope` model while preserving the original values that
 are useful for later eligibility and reward checks. The CLI currently performs
 read-only summaries, listings, and a deterministic LangGraph opportunity
-assessment. The MCP server exposes read-only JSON-RPC tools over stdio for
-opportunity discovery and normalized scope lookup. `github_data_source.py`
+assessment. The MCP server exposes read-only JSON-RPC tools over stdio and
+Streamable HTTP for opportunity discovery and normalized scope lookup.
+`github_data_source.py`
 searches the public GitHub Issues API for open issues with the `bounty` label;
 `github_workflow.py` ranks and annotates candidate listings in a separate
 LangGraph flow. The rank is deterministic: 50 points for the exact bounty
@@ -40,7 +41,11 @@ title or body, capped at 20 points. Missing or invalid update timestamps add
 no freshness points. Results sort by descending score, repository name, and
 issue number. This is only a triage priority, not a probability of acceptance
 or payment. Issue body text is only scanned locally for keyword matches; the
-MCP response does not return the body.
+MCP response does not return the body. `opire_data_source.py` reads the
+public Opire rewards endpoint and preserves the reported amount, language,
+creation/fetch time, and aggregate claimant/attempt counts. The observed API
+shape has no explicit open/claimable status, so those counts and amounts are
+review evidence only, not confirmation of availability or payment.
 
 No snapshot is persisted, and there is no authenticated GitHub or platform
 client. GitHub issue search is unauthenticated and subject to API rate limits.

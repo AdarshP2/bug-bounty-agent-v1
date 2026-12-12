@@ -19,6 +19,7 @@ import uvicorn
 from .data_source import fetch_programs
 from .github_workflow import discover_github_bounties
 from .models import PLATFORMS, Program
+from .opire_data_source import fetch_opire_rewards
 from .workflow import discover_opportunities
 
 
@@ -195,6 +196,47 @@ def list_github_bounty_issues(
             "review_notes": list(opportunity.review_notes),
         }
         for opportunity in opportunities
+    ]
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        openWorldHint=True,
+        destructiveHint=False,
+    )
+)
+def list_opire_bounties(
+    limit: int = 25,
+    language: str | None = None,
+) -> list[dict[str, Any]]:
+    """List Opire reward feed entries; verify availability and payment manually."""
+    rewards = fetch_opire_rewards(limit=limit, language=language)
+    return [
+        {
+            "reward_id": reward.reward_id,
+            "title": reward.title,
+            "project": reward.project,
+            "url": reward.url,
+            "created_at": reward.created_at,
+            "fetched_at": reward.fetched_at,
+            "reported_reward": (
+                {
+                    "value": reward.reported_reward.value,
+                    "currency": reward.reported_reward.currency,
+                }
+                if reward.reported_reward
+                else None
+            ),
+            "languages": list(reward.languages),
+            "claimer_count": reward.claimer_count,
+            "trying_count": reward.trying_count,
+            "review_notes": [
+                "The feed does not expose explicit open or claimable status; verify the current listing.",
+                "A reported reward is not proof of escrow, acceptance, or payment; confirm eligibility and terms.",
+            ],
+        }
+        for reward in rewards
     ]
 
 

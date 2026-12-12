@@ -18,6 +18,20 @@ Those lists flatten program scope data and must not be used by themselves to
 authorize testing: a wildcard can overlap with an explicit exclusion, and the
 flattened files do not retain program rules, rewards, or enrollment state.
 
+## Opire reward feed
+
+`opire_data_source.py` reads the public `https://api.opire.dev/rewards`
+endpoint without credentials or write operations. The adapter converts
+`pendingPrice` from `USD_CENT` to USD and preserves other units verbatim rather
+than guessing an exchange rate. It returns aggregate counts from
+`claimerUsers` and `tryingUsers`, never the user records themselves.
+
+The response observed during implementation did not include an explicit
+open/claimable status. Treat listed rewards, amounts, and user counts as
+unverified evidence; check the current Opire listing, funding, eligibility,
+claim status, acceptance criteria, and payout terms before doing any work.
+The MCP tool intentionally does not claim, submit, or accept anything.
+
 ## Platform differences
 
 The current snapshots contain raw platform records, not one consistent

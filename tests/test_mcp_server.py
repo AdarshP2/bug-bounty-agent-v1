@@ -6,8 +6,10 @@ from bounty_agent.mcp_server import (
     get_program_scopes,
     list_bounty_opportunities,
     list_github_bounty_issues,
+    list_opire_bounties,
 )
-from bounty_agent.models import GitHubIssue, normalize_program
+from bounty_agent.models import GitHubIssue, Reward, normalize_program
+from bounty_agent.opire_data_source import OpireReward
 
 
 class MCPServerTests(unittest.TestCase):
@@ -90,6 +92,32 @@ class MCPServerTests(unittest.TestCase):
             repository="owner/repo",
             preferred_skills=("LangGraph",),
         )
+
+    @patch("bounty_agent.mcp_server.fetch_opire_rewards")
+    def test_lists_opire_rewards_without_exposing_claimant_data(self, fetch_rewards):
+        fetch_rewards.return_value = [
+            OpireReward(
+                reward_id="reward-1",
+                title="Python issue reward",
+                url="https://github.com/owner/repo/issues/1",
+                project="repo",
+                created_at="2026-12-10T00:00:00Z",
+                fetched_at="2026-12-12T00:00:00Z",
+                reported_reward=Reward(value=125.5, currency="USD"),
+                languages=("Python",),
+                claimer_count=2,
+                trying_count=3,
+            )
+        ]
+
+        result = list_opire_bounties(limit=5, language="Python")
+
+        self.assertEqual(result[0]["reported_reward"], {"value": 125.5, "currency": "USD"})
+        self.assertEqual(result[0]["claimer_count"], 2)
+        self.assertEqual(result[0]["trying_count"], 3)
+        self.assertNotIn("claimers", result[0])
+        self.assertTrue(any("not proof of escrow" in note for note in result[0]["review_notes"]))
+        fetch_rewards.assert_called_once_with(limit=5, language="Python")
 
 
 if __name__ == "__main__":
