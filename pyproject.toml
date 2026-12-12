@@ -7,10 +7,16 @@ name = "bug-bounty-agent"
 version = "0.1.0"
 description = "Read-only discovery and management tools for authorized bug bounty work"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "langgraph>=0.2,<2",
+    "mcp>=1.0,<2",
+    "starlette>=0.27,<1",
+    "uvicorn>=0.30,<1",
+]
 
 [project.scripts]
 bounty-agent = "bounty_agent.cli:main"
+bounty-agent-mcp = "bounty_agent.mcp_server:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

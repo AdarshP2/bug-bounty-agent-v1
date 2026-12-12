@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: bounty-agent-mcp
+    runtime: python
+    buildCommand: python -m pip install .
+    startCommand: bounty-agent-mcp --transport streamable-http
+    healthCheckPath: /health
+    envVars:
+      - key: BOUNTY_AGENT_MCP_HOST
+        value: 0.0.0.0

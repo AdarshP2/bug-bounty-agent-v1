@@ -8,3 +8,5 @@ venv/
 htmlcov/
 dist/
 build/
+*.egg-info/
+.bounty-agent/
