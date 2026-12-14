@@ -44,4 +44,6 @@ jobs:
         run: bandit -r src -q
 
       - name: Audit Python dependencies
-        run: pip-audit --strict --skip-editable
+        run: |
+          python -m pip freeze | grep -vi '^open-work-scout[ =]' > audit-requirements.txt
+          pip-audit --strict -r audit-requirements.txt
