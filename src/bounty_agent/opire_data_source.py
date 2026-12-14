@@ -70,7 +70,8 @@ def _load_opire_rewards() -> list[OpireReward]:
         },
     )
     try:
-        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        # The endpoint is a fixed HTTPS URL; no caller-supplied URL is accepted.
+        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:  # nosec B310
             payload = json.loads(response.read().decode("utf-8"))
     except (URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise OpireFetchError(f"Could not fetch a valid Opire rewards response: {error}") from error

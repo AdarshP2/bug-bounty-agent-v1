@@ -49,7 +49,8 @@ def fetch_bounty_issues(
         },
     )
     try:
-        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        # The endpoint is fixed to api.github.com; caller input only becomes query parameters.
+        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:  # nosec B310
             payload = json.loads(response.read().decode("utf-8"))
     except (URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise GitHubSearchError(f"Could not fetch valid GitHub issue search results: {error}") from error

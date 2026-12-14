@@ -28,7 +28,8 @@ def fetch_snapshot(platform: str) -> list[dict[str, Any]]:
     url = f"{BASE_URL}/{platform}_data.json"
     request = Request(url, headers={"User-Agent": "bug-bounty-agent/0.1.0"})
     try:
-        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        # The URL is built only from the fixed platform allowlist and HTTPS base.
+        with urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:  # nosec B310
             payload = json.loads(response.read().decode("utf-8"))
     except (URLError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise SnapshotFetchError(f"Could not fetch valid {platform} snapshot from {url}: {error}") from error
