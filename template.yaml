@@ -46,7 +46,6 @@ Resources:
     Properties:
       CodeUri: .
       Handler: bounty_agent.lambda_handler.handler
-      ReservedConcurrentExecutions: 1
       Environment:
         Variables:
           PUBLIC_FEED_CACHE_BUCKET: !Ref PublicFeedCache

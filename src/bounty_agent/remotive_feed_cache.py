@@ -53,11 +53,14 @@ def _decode_jobs(raw_data: bytes) -> list[RemoteJob]:
         raise PublicFeedCacheError("The shared public feed cache has invalid job records") from error
 
 
-def fetch_cached_remotive_jobs() -> list[RemoteJob]:
+def fetch_cached_remotive_jobs(limit: int | None = None) -> list[RemoteJob]:
     """Use a private S3 cache in Lambda; retain the local feed behavior elsewhere."""
+    def fetch_source() -> list[RemoteJob]:
+        return fetch_remotive_jobs() if limit is None else fetch_remotive_jobs(limit)
+
     bucket = os.environ.get("PUBLIC_FEED_CACHE_BUCKET")
     if not bucket:
-        return fetch_remotive_jobs()
+        return fetch_source()
 
     client, client_error, sdk_error = _s3_client()
     cached_response = None
@@ -85,7 +88,7 @@ def fetch_cached_remotive_jobs() -> list[RemoteJob]:
         if age < FEED_CACHE_TTL:
             return _decode_jobs(raw_data)
 
-    jobs = fetch_remotive_jobs()
+    jobs = fetch_source()
     payload = json.dumps([asdict(job) for job in jobs], separators=(",", ":"))
     try:
         client.put_object(
