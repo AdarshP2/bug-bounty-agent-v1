@@ -60,9 +60,10 @@ by the application. Browser rendering uses text nodes, external links are
 restricted to HTTPS, and the app sets a restrictive Content Security Policy,
 no-store responses, and standard security headers. `lambda_handler.py` adapts
 the ASGI app for AWS Lambda through Mangum. `template.yaml` provisions API
-Gateway HTTP API throttling, a single-concurrency Lambda, and a private
-server-side-encrypted S3 bucket for the public Remotive feed cache. The Lambda
-role can access only that cache object. There is no database connection,
+Gateway HTTP API throttling, a Lambda using account-level unreserved
+concurrency, and a private server-side-encrypted S3 bucket for the public
+Remotive feed cache. The Lambda role can access only that cache object. There
+is no database connection,
 login, user profile persistence, model-provider integration, or credential
 collection in the web app.
 

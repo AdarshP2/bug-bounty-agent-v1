@@ -114,6 +114,12 @@ Lambda access is restricted to that one S3 object; no database, user profile,
 or credential storage is provisioned. The API is public and anonymous, so it
 must remain limited to public, read-only discovery.
 
+The deployed AWS architecture is intentionally small: API Gateway HTTP API ->
+Lambda -> private S3 feed cache. DynamoDB is not provisioned because the
+current application is anonymous, stateless, and read-only. See
+[`docs/aws-configuration.md`](docs/aws-configuration.md) for AWS configuration,
+CI/CD, security controls, and the future database decision.
+
 Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 and [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
 Create or use an AWS account, enable MFA for the root user, and configure a
@@ -137,10 +143,14 @@ account, an account administrator must set that up first; do not send account
 secrets here. Review the `open-work-scout` stack, `CAPABILITY_IAM` request,
 region, API throttles, and possible charges in SAM's guided prompts before
 confirming. After deployment, the stack output `PublicWebsiteUrl` is the
-public HTTPS address. API Gateway is throttled and the Lambda has reserved
-concurrency of one, but AWS charges are not guaranteed to be zero and the
-throttle is not per-user authentication. No service is deployed from this
-repository automatically.
+public HTTPS address. API Gateway is throttled; the Lambda uses the account's
+available unreserved concurrency because AWS accounts can reject a reserved
+concurrency value below their minimum. AWS charges are not guaranteed to be
+zero, and throttling is not per-user authentication.
+
+Production deployment is automated from protected `main` through GitHub
+Actions OIDC. Feature branches never deploy directly. See
+[`docs/ci-cd.md`](docs/ci-cd.md).
 
 Run the MCP server over stdio (MCP uses JSON-RPC 2.0):
 

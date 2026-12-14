@@ -4,10 +4,12 @@
 and merge through a pull request after the CI workflow passes.
 
 The production workflow deploys only from `main` and authenticates to AWS with
-GitHub OIDC. Configure the repository's `production` environment with the
-secret `AWS_DEPLOY_ROLE_ARN`. The role trust policy must restrict the GitHub
-subject to this repository's `main` branch and grant only the permissions needed
-to deploy this stack.
+GitHub OIDC. The repository's protected `production` environment contains the
+encrypted secret `AWS_DEPLOY_ROLE_ARN`. The AWS role trusts only this
+repository's `production` environment subject, while GitHub restricts that
+environment to protected branches. The role is scoped to the existing
+CloudFormation stack, SAM artifact prefix, Lambda function, API Gateway
+resources, and Lambda execution role; it is not an account administrator role.
 
 Recommended repository settings for `main`:
 
@@ -21,3 +23,7 @@ Recommended repository settings for `main`:
 Do not maintain a second branch containing intentionally different application
 code. A protected `main` plus reviewed feature branches keeps the deployed code
 auditable and prevents production drift.
+
+The current deployment target is the `open-work-scout` stack in `ap-south-1`.
+Local deployments use an AWS IAM Identity Center profile; CI uses short-lived
+OIDC credentials. Never replace either with committed access keys.
