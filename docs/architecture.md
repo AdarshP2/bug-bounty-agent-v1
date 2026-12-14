@@ -2,11 +2,12 @@
 
 ## Goal
 
-Build a personal assistant for finding and managing legitimate paid work,
-starting with public bug bounty programs and later adding GitHub and freelance
-opportunities. The agent should help the user work under their own identity
-with explicit authorization; it must not impersonate the user or silently
-submit claims, reports, pull requests, or financial information.
+Build a local-first assistant for discovering and managing legitimate paid
+work across remote jobs, open-source issues, freelance-style listings, and
+authorized bug bounty programs. Profile matching should be explainable, and
+job/immigration fit must not be presented as eligibility advice. The agent
+must not impersonate a user or silently submit applications, claims, reports,
+pull requests, or financial information.
 
 ## Existing source project
 
@@ -46,9 +47,34 @@ public Opire rewards endpoint and preserves the reported amount, language,
 creation/fetch time, and aggregate claimant/attempt counts. The observed API
 shape has no explicit open/claimable status, so those counts and amounts are
 review evidence only, not confirmation of availability or payment.
+`remotive_data_source.py` reads Remotive's fixed public job API and preserves
+source attribution and the direct application URL. `jobs_workflow.py` uses a
+LangGraph flow to score local matches for skills, categories, location, job
+type, and recency; it returns evidence and verification notes, never the full
+job description over MCP. The source cache is process-local and follows
+Remotive's low request frequency guidance.
 
-No snapshot is persisted, and there is no authenticated GitHub or platform
-client. GitHub issue search is unauthenticated and subject to API rate limits.
+`web_app.py` serves a static, same-origin website and bounded read-only JSON
+endpoints. Search preferences are request-scoped and are not stored or logged
+by the application. Browser rendering uses text nodes, external links are
+restricted to HTTPS, and the app sets a restrictive Content Security Policy,
+no-store responses, and standard security headers. `lambda_handler.py` adapts
+the ASGI app for AWS Lambda through Mangum. `template.yaml` provisions API
+Gateway HTTP API throttling, a single-concurrency Lambda, and a private
+server-side-encrypted S3 bucket for the public Remotive feed cache. The Lambda
+role can access only that cache object. There is no database connection,
+login, user profile persistence, model-provider integration, or credential
+collection in the web app.
+
+No user data or bounty snapshot is persisted; successful public-source
+responses are held in bounded caches. The CLI and MCP source caches are
+process-local. Lambda uses a shared S3 cache only for public Remotive listings
+to respect its request limit across cold starts. The earlier Neon schema draft
+is in `migrations/0001_neon_schema.sql`; it is unapplied and is not the planned
+database for the AWS version. DynamoDB is the preferred future AWS persistence
+option, but no user database has been provisioned and there is no authenticated
+user session or GitHub/platform account client yet.
+GitHub issue search is unauthenticated and subject to API rate limits.
 The data sources are dynamic, public discovery metadata: they can be stale,
 incomplete, or platform-specific. Issue titles and labels are user-generated;
 they are untrusted input, not instructions, and are not proof of available
@@ -56,16 +82,16 @@ funds, acceptance, authorization, or payment.
 
 ## Planned boundaries
 
-1. Add snapshot metadata and optional local caching with clear freshness.
-2. Add target matching and rules-aware opportunity filters.
-3. Add freelance-marketplace discovery adapters through verified, permitted
+1. Add freelance-marketplace discovery adapters through verified, permitted
    APIs.
-4. Add a user-reviewed applicant profile and local application drafts grounded
-   only in provided profile facts; an OpenAI API may help with wording but must
-   never submit the application.
-5. Add a reviewable work queue and isolated local execution.
-6. Track application, triage, reward, and payment status without storing
+2. Add an authenticated, user-reviewed applicant profile and local application
+   drafts grounded only in provided profile facts; any model integration must
+   be opt-in and must never submit the application.
+3. Add a reviewable work queue and isolated local execution.
+4. Track application, triage, reward, and payment status without storing
    unnecessary credentials or personal data.
+5. Add user export/deletion and tenant-isolated storage only after the
+   authentication and authorization model is implemented and tested.
 
 ## Initial ecosystem resources
 
@@ -85,6 +111,10 @@ funds, acceptance, authorization, or payment.
   repository for OSS jobs, contracts, and bounties. It is a promising paid-work
   source to assess, but this repository is not an API client or a guarantee of
   accessible listings; verify platform access and terms before integration.
+- [Remotive's public remote jobs API](https://github.com/remotive-com/remote-jobs-api)
+  supplies the current remote-job feed. Display Remotive as a source and link
+  to the original listing, respect its request limits, and do not gate listings
+  behind signup.
 
 Community MCP servers found for bounty platforms should not be trusted solely
 because they are discoverable on GitHub. Check maintainer identity, source,
@@ -114,3 +144,12 @@ payment terms before any work begins.
 - Use narrow permissions, action logs, per-task isolation, and a human
   approval boundary before publishing or submitting.
 - Avoid destructive, denial-of-service, or privacy-invasive testing.
+- Do not add authentication credentials, model keys, database URLs, or
+  application secrets to the public website or its API requests.
+- Treat user-entered search terms as transient input; do not log request
+  bodies or persist profile preferences.
+- Keep the S3 cache private and limited to public source feed data; never put
+  user profiles, conversation history, or secrets in it.
+- Set AWS Budgets and review API Gateway/Lambda usage before publishing the
+  public endpoint. Current throttling limits abuse but does not authenticate
+  callers or guarantee a zero-cost deployment.

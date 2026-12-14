@@ -1,7 +1,6 @@
 """LangGraph workflow for reviewing GitHub bounty issue listings."""
 
 from __future__ import annotations
-
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import re

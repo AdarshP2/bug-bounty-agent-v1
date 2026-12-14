@@ -1,4 +1,4 @@
-"""Command-line entry point for read-only bounty opportunity discovery."""
+"""Command-line entry point for read-only paid-work and job discovery."""
 
 from __future__ import annotations
 
@@ -7,13 +7,14 @@ from collections import Counter
 
 from .data_source import fetch_programs
 from .github_workflow import discover_github_bounties
+from .jobs_workflow import JobProfile, discover_remote_jobs
 from .models import PLATFORMS, Program
 from .opire_data_source import fetch_opire_rewards
 from .workflow import discover_opportunities
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="bounty-agent")
+    parser = argparse.ArgumentParser(prog="work-scout")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("summary", help="Fetch snapshots and summarize programs and scopes")
     programs = commands.add_parser("programs", help="List programs in the latest snapshots")
@@ -41,6 +42,20 @@ def _parser() -> argparse.ArgumentParser:
     )
     opire_bounties.add_argument("--limit", type=int, default=25, help="Maximum results (1-100)")
     opire_bounties.add_argument("--language", help="Filter by reported programming language")
+    remote_jobs = commands.add_parser(
+        "remote-jobs",
+        help="Find public remote jobs matched against your preferences",
+    )
+    remote_jobs.add_argument("--skill", action="append", default=[], help="Preferred skill; repeatable")
+    remote_jobs.add_argument("--sector", action="append", default=[], help="Preferred sector; repeatable")
+    remote_jobs.add_argument("--location", action="append", default=[], help="Location to match; repeatable")
+    remote_jobs.add_argument(
+        "--job-type",
+        action="append",
+        default=[],
+        help="Preferred type, e.g. freelance, contract, full_time; repeatable",
+    )
+    remote_jobs.add_argument("--limit", type=int, default=25, help="Maximum results (1-100)")
     return parser
 
 
@@ -102,6 +117,34 @@ def main() -> None:
             )
             print("  Review: verify the current listing is open and claimable.")
             print("  Review: confirm funding, eligibility, acceptance, and payout terms.")
+        return
+
+    if args.command == "remote-jobs":
+        profile = JobProfile(
+            skills=tuple(args.skill),
+            sectors=tuple(args.sector),
+            locations=tuple(args.location),
+            job_types=tuple(args.job_type),
+        )
+        matches = discover_remote_jobs(profile, limit=args.limit)
+        if not matches:
+            print("No remote job listings were returned by the source.")
+            return
+        for match in matches:
+            job = match.job
+            print(f"[fit {match.score}/100] {job.title} — {job.company}")
+            print(f"  {job.url}")
+            print(f"  Source: {job.source} | {job.category or 'category unknown'}")
+            print(
+                f"  Type: {job.job_type or 'unknown'} | "
+                f"Location: {job.candidate_location or 'not specified'} | "
+                f"Salary: {job.salary or 'not specified'}"
+            )
+            print(f"  Published: {job.publication_date or 'unknown'}; fetched: {job.fetched_at}")
+            for item in match.evidence:
+                print(f"  Match: {item}")
+            for note in match.review_notes:
+                print(f"  Review: {note}")
         return
 
     if args.command == "opportunities":

@@ -32,6 +32,35 @@ unverified evidence; check the current Opire listing, funding, eligibility,
 claim status, acceptance criteria, and payout terms before doing any work.
 The MCP tool intentionally does not claim, submit, or accept anything.
 
+## Remotive job feed
+
+`remotive_data_source.py` reads the fixed public endpoint
+`https://remotive.com/api/remote-jobs`; it does not fetch caller-supplied URLs.
+The adapter normalizes the source's job ID, title, employer, direct listing
+URL, category, job type, candidate location, salary, publication timestamp,
+and text used for local profile matching. The MCP response omits the full job
+description.
+
+Remotive's published API terms require credit and a link to the original
+Remotive listing, say data is delayed 24 hours, advise at most four requests
+per day, and prohibit using listings to collect signups/email addresses. The
+client therefore includes attribution and direct links, does not gate results
+behind signup, and caches a successful feed response for six hours per process.
+On the AWS Lambda deployment, a private, encrypted S3 object caches only the
+public feed for 12 hours across Lambda cold starts, limiting a shared service
+to at most two refresh attempts per day during normal operation. If that cache
+is unavailable, the hosted API fails closed rather than bypassing it and
+repeatedly contacting Remotive. The Lambda role can read/write only this one
+cache object; it never contains user profiles or credentials. See the
+[Remotive API terms and documentation](https://github.com/remotive-com/remote-jobs-api).
+
+The feed does not establish that a position remains open, that the employer is
+legitimate, or that a user has work authorization or visa eligibility. Treat
+location text as employer-provided evidence, not an immigration assessment.
+Verify all role, eligibility, compensation, and application details on the
+original employer listing. The deterministic fit score ranks a shortlist; it
+does not estimate the chance of being hired.
+
 ## Platform differences
 
 The current snapshots contain raw platform records, not one consistent
@@ -57,6 +86,20 @@ the source does not state it. For authoritative action, consult the platform's
 current program page and rules.
 
 The project does not vendor the snapshots, avoiding stale committed data and
-large files. Each command fetches current data from the default branch and
-surfaces network, decoding, and schema errors rather than silently falling
-back to empty results.
+large files. Each command uses a valid cache entry or fetches from its upstream
+source, surfacing network, decoding, and schema errors rather than silently
+falling back to empty results. The CLI and MCP service cache successful
+responses in process memory: bounty snapshots for 15 minutes, GitHub issue
+searches for 3 minutes, Opire for 5 minutes, and the Remotive feed for 6 hours.
+The Lambda website additionally uses the private S3 feed cache described
+above. In-process cache entries are bounded and copied before returning, so
+callers cannot mutate the cached value. Errors are not cached. A process
+restart clears only the in-memory cache; source fetch timestamps remain
+attached where the source exposes them, so clients can see when cached data
+was retrieved.
+
+This deliberately avoids a second database or Redis just to cache public data.
+If the service later runs multiple instances or needs shared refresh jobs, move
+only source snapshots to a shared cache after measuring the Neon and upstream
+request costs. User profiles and application records must never use this
+public-data cache.

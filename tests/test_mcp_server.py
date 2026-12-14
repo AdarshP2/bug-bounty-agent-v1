@@ -7,9 +7,12 @@ from bounty_agent.mcp_server import (
     list_bounty_opportunities,
     list_github_bounty_issues,
     list_opire_bounties,
+    search_remote_jobs,
 )
+from bounty_agent.jobs_workflow import JobMatch
 from bounty_agent.models import GitHubIssue, Reward, normalize_program
 from bounty_agent.opire_data_source import OpireReward
+from bounty_agent.remotive_data_source import RemoteJob
 
 
 class MCPServerTests(unittest.TestCase):
@@ -118,6 +121,44 @@ class MCPServerTests(unittest.TestCase):
         self.assertNotIn("claimers", result[0])
         self.assertTrue(any("not proof of escrow" in note for note in result[0]["review_notes"]))
         fetch_rewards.assert_called_once_with(limit=5, language="Python")
+
+    @patch("bounty_agent.mcp_server.discover_remote_jobs")
+    def test_searches_remote_jobs_with_source_attribution(self, discover):
+        discover.return_value = [
+            JobMatch(
+                job=RemoteJob(
+                    job_id="10",
+                    title="Python Engineer",
+                    company="Example Co",
+                    url="https://remotive.com/remote-jobs/software-dev/role-10",
+                    category="Software Development",
+                    job_type="contract",
+                    candidate_location="Worldwide",
+                    salary=None,
+                    publication_date="2026-12-12T00:00:00",
+                    fetched_at="2026-12-13T00:00:00Z",
+                    description_text="Python APIs",
+                ),
+                score=70,
+                matched_skills=("Python",),
+                evidence=("Listing mentions preferred skill: Python",),
+                review_notes=("Verify role details.",),
+            )
+        ]
+
+        result = search_remote_jobs(
+            skills=["Python"],
+            sectors=["software"],
+            locations=["Worldwide"],
+            job_types=["contract"],
+            limit=3,
+        )
+
+        self.assertEqual(result[0]["source"], "Remotive")
+        self.assertEqual(result[0]["source_url"], "https://remotive.com")
+        self.assertNotIn("description_text", result[0])
+        self.assertEqual(result[0]["fit_score"], 70)
+        discover.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -36,6 +36,9 @@ def issue(**overrides):
 
 
 class FetchBountyIssuesTests(unittest.TestCase):
+    def setUp(self):
+        fetch_bounty_issues.cache_clear()
+
     @patch("bounty_agent.github_data_source.urlopen")
     def test_fetches_bounty_label_and_can_filter_to_repository(self, urlopen):
         urlopen.return_value = Response(
@@ -43,6 +46,7 @@ class FetchBountyIssuesTests(unittest.TestCase):
         )
 
         results = fetch_bounty_issues(limit=10, repository="owner/project")
+        cached_results = fetch_bounty_issues(limit=10, repository="owner/project")
 
         request = urlopen.call_args.args[0]
         self.assertIn("label%3Abounty", request.full_url)
@@ -51,6 +55,8 @@ class FetchBountyIssuesTests(unittest.TestCase):
         self.assertEqual(results[0].labels, ("bounty",))
         self.assertIn("LangGraph", results[0].body)
         self.assertTrue(results[0].fetched_at)
+        self.assertEqual(cached_results[0].fetched_at, results[0].fetched_at)
+        urlopen.assert_called_once()
 
     @patch("bounty_agent.github_data_source.urlopen")
     def test_excludes_pull_requests_from_search_results(self, urlopen):

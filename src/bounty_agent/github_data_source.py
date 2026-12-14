@@ -10,12 +10,14 @@ from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from .cache import ttl_cache
 from .models import GitHubIssue
 
 
 SEARCH_URL = "https://api.github.com/search/issues"
 REQUEST_TIMEOUT_SECONDS = 20
 MAX_RESULTS = 100
+ISSUE_CACHE_TTL_SECONDS = 180
 _REPOSITORY_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 
@@ -23,6 +25,7 @@ class GitHubSearchError(RuntimeError):
     """Raised when GitHub issue search fails or returns invalid data."""
 
 
+@ttl_cache(ttl_seconds=ISSUE_CACHE_TTL_SECONDS)
 def fetch_bounty_issues(
     limit: int = 25,
     repository: str | None = None,

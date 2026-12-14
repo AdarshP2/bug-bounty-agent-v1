@@ -1,10 +1,10 @@
 services:
   - type: web
-    name: bounty-agent-mcp
+    name: open-work-scout-mcp
     runtime: python
     plan: free
     buildCommand: python -m pip install .
-    startCommand: bounty-agent-mcp --transport streamable-http
+    startCommand: work-scout-mcp --transport streamable-http
     healthCheckPath: /health
     envVars:
       - key: BOUNTY_AGENT_MCP_HOST

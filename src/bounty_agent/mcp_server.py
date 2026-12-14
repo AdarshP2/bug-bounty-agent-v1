@@ -18,6 +18,7 @@ import uvicorn
 
 from .data_source import fetch_programs
 from .github_workflow import discover_github_bounties
+from .jobs_workflow import JobProfile, discover_remote_jobs
 from .models import PLATFORMS, Program
 from .opire_data_source import fetch_opire_rewards
 from .workflow import discover_opportunities
@@ -237,6 +238,52 @@ def list_opire_bounties(
             ],
         }
         for reward in rewards
+    ]
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        openWorldHint=True,
+        destructiveHint=False,
+    )
+)
+def search_remote_jobs(
+    skills: list[str] | None = None,
+    sectors: list[str] | None = None,
+    locations: list[str] | None = None,
+    job_types: list[str] | None = None,
+    limit: int = 25,
+) -> list[dict[str, Any]]:
+    """Rank public remote job listings; visa eligibility and hiring are unverified."""
+    matches = discover_remote_jobs(
+        JobProfile(
+            skills=tuple(skills or ()),
+            sectors=tuple(sectors or ()),
+            locations=tuple(locations or ()),
+            job_types=tuple(job_types or ()),
+        ),
+        limit=limit,
+    )
+    return [
+        {
+            "title": match.job.title,
+            "company": match.job.company,
+            "url": match.job.url,
+            "source": match.job.source,
+            "source_url": "https://remotive.com",
+            "category": match.job.category,
+            "job_type": match.job.job_type,
+            "candidate_location": match.job.candidate_location,
+            "salary": match.job.salary,
+            "publication_date": match.job.publication_date,
+            "fetched_at": match.job.fetched_at,
+            "fit_score": match.score,
+            "matched_skills": list(match.matched_skills),
+            "evidence": list(match.evidence),
+            "review_notes": list(match.review_notes),
+        }
+        for match in matches
     ]
 
 

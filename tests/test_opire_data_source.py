@@ -3,11 +3,16 @@ import unittest
 from io import BytesIO
 from unittest.mock import patch
 
-from bounty_agent.opire_data_source import OpireFetchError, fetch_opire_rewards
+from bounty_agent.opire_data_source import (
+    OpireFetchError,
+    _load_opire_rewards,
+    fetch_opire_rewards,
+)
 
 
 class OpireDataSourceTests(unittest.TestCase):
     def setUp(self):
+        _load_opire_rewards.cache_clear()
         self.payload = [
             {
                 "id": "reward-1",
@@ -50,16 +55,14 @@ class OpireDataSourceTests(unittest.TestCase):
     @patch("bounty_agent.opire_data_source.urlopen")
     def test_filters_by_language_and_sorts_known_usd_rewards_first(self, urlopen):
         reversed_payload = list(reversed(self.payload))
-        urlopen.side_effect = [
-            BytesIO(json.dumps(reversed_payload).encode("utf-8")),
-            BytesIO(json.dumps(reversed_payload).encode("utf-8")),
-        ]
+        urlopen.return_value = BytesIO(json.dumps(reversed_payload).encode("utf-8"))
 
         rewards = fetch_opire_rewards(limit=10)
         rust_rewards = fetch_opire_rewards(limit=10, language="rust")
 
         self.assertEqual([reward.reward_id for reward in rewards], ["reward-1", "reward-2"])
         self.assertEqual([reward.reward_id for reward in rust_rewards], ["reward-2"])
+        urlopen.assert_called_once()
 
     @patch("bounty_agent.opire_data_source.urlopen")
     def test_rejects_unexpected_shapes_and_unsafe_urls(self, urlopen):

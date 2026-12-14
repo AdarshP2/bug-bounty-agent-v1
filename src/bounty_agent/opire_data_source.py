@@ -11,11 +11,13 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from typing import Any
 
+from .cache import ttl_cache
 from .models import Reward
 
 
 OPIRE_REWARDS_URL = "https://api.opire.dev/rewards"
 REQUEST_TIMEOUT_SECONDS = 20
+OPIRE_CACHE_TTL_SECONDS = 300
 MAX_RESULTS = 100
 
 
@@ -47,6 +49,19 @@ def fetch_opire_rewards(
     if language is not None and not language.strip():
         raise ValueError("language must not be empty")
 
+    rewards = _load_opire_rewards()
+    if language is not None:
+        normalized_language = language.strip().casefold()
+        rewards = [
+            reward
+            for reward in rewards
+            if normalized_language in {item.casefold() for item in reward.languages}
+        ]
+    return sorted(rewards, key=_sort_key)[:limit]
+
+
+@ttl_cache(ttl_seconds=OPIRE_CACHE_TTL_SECONDS, max_entries=1)
+def _load_opire_rewards() -> list[OpireReward]:
     request = Request(
         OPIRE_REWARDS_URL,
         headers={
@@ -61,15 +76,7 @@ def fetch_opire_rewards(
         raise OpireFetchError(f"Could not fetch a valid Opire rewards response: {error}") from error
 
     fetched_at = _format_timestamp(datetime.now(timezone.utc))
-    rewards = _normalize_rewards(payload, fetched_at)
-    if language is not None:
-        normalized_language = language.strip().casefold()
-        rewards = [
-            reward
-            for reward in rewards
-            if normalized_language in {item.casefold() for item in reward.languages}
-        ]
-    return sorted(rewards, key=_sort_key)[:limit]
+    return _normalize_rewards(payload, fetched_at)
 
 
 def _normalize_rewards(payload: Any, fetched_at: str) -> list[OpireReward]:
