@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - 'feat/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@v2
+
+      - name: Install application and security tools
+        run: python -m pip install --upgrade pip && python -m pip install '.[aws]' pip-audit bandit
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate SAM template
+        run: sam validate --lint --template-file template.yaml
+
+      - name: Scan Python source
+        run: bandit -r src -q
+
+      - name: Audit Python dependencies
+        run: |
+          python -m pip freeze | grep -vi '^open-work-scout[ =]' > audit-requirements.txt
+          pip-audit --strict -r audit-requirements.txt

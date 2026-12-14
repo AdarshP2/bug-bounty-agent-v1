@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Public, read-only Open Work Scout website and API.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    MemorySize: 1024
+    Timeout: 29
+    Tracing: Active
+
+Resources:
+  ScoutApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: "$default"
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 4
+        ThrottlingRateLimit: 1
+
+  PublicFeedCache:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirePublicFeedCache
+            Status: Enabled
+            Prefix: public-feed/
+            ExpirationInDays: 2
+
+  WorkScoutFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: bounty_agent.lambda_handler.handler
+      Environment:
+        Variables:
+          PUBLIC_FEED_CACHE_BUCKET: !Ref PublicFeedCache
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:PutObject
+              Resource: !Sub "${PublicFeedCache.Arn}/public-feed/remotive-jobs-v1.json"
+      Events:
+        RootPath:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ScoutApi
+            Path: /
+            Method: ANY
+        AppPaths:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ScoutApi
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  PublicWebsiteUrl:
+    Description: Public HTTPS website and same-origin JSON API.
+    Value: !Sub "https://${ScoutApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
+  FeedCacheBucket:
+    Description: Private cache containing only publicly available Remotive listings.
+    Value: !Ref PublicFeedCache

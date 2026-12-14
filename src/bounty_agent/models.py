@@ -44,6 +44,20 @@ class Program:
     source_data: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class GitHubIssue:
+    issue_id: int
+    repository: str
+    number: int
+    title: str
+    url: str
+    labels: tuple[str, ...]
+    created_at: str | None
+    updated_at: str | None
+    fetched_at: str
+    body: str | None = None
+
+
 def normalize_program(platform: str, data: dict[str, Any]) -> Program:
     """Convert one upstream platform record to the common program shape."""
     if platform not in PLATFORMS:

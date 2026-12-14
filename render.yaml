@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: open-work-scout-mcp
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install .
+    startCommand: work-scout-mcp --transport streamable-http
+    healthCheckPath: /health
+    envVars:
+      - key: BOUNTY_AGENT_MCP_HOST
+        value: 0.0.0.0

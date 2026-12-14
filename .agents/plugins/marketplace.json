@@ -1,0 +1,20 @@
+{
+  "name": "bounty-agent-local",
+  "interface": {
+    "displayName": "Open Work Scout"
+  },
+  "plugins": [
+    {
+      "name": "bounty-agent",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bounty-agent"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer tools"
+    }
+  ]
+}
