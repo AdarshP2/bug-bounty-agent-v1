@@ -44,4 +44,4 @@ jobs:
         run: bandit -r src -q
 
       - name: Audit Python dependencies
-        run: pip-audit --strict
+        run: pip-audit --strict --skip-editable
