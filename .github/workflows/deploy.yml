@@ -38,7 +38,9 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ap-south-1
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          # Role ARNs identify roles; they are not credentials. Keeping this
+          # explicit avoids a stale environment secret blocking deployment.
+          role-to-assume: arn:aws:iam::961341535452:role/GitHubActionsOpenWorkScoutDeploy
           role-session-name: github-actions-production
 
       - name: Build Lambda artifact
