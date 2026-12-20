@@ -43,7 +43,7 @@ def normalize_ats_job(data: dict[str, Any], *, fetched_at: str, source: str = "A
     if not isinstance(data, dict):
         raise ValueError("ATS job must be an object")
 
-    identifier = data.get("id") or data.get("job_id") or data.get("uid") or data.get("apply_url") or data.get("url")
+    identifier = data.get("global_id") or data.get("id") or data.get("job_id") or data.get("uid") or data.get("apply_url") or data.get("url")
     title = data.get("title") or data.get("name")
     organization = data.get("company") or data.get("company_name") or data.get("organization")
     url = data.get("apply_url") or data.get("application_url") or data.get("url")
@@ -59,12 +59,12 @@ def normalize_ats_job(data: dict[str, Any], *, fetched_at: str, source: str = "A
     description = data.get("description") or data.get("description_text") or ""
     if not isinstance(description, str):
         description = ""
-    skills = _strings(data.get("skills") or data.get("tags") or data.get("keywords"))
-    category = _first_string(data.get("category"), data.get("department"), data.get("team"))
+    skills = _strings(data.get("skills") or data.get("skill_requirements") or data.get("tags") or data.get("keywords"))
+    category = _first_string(data.get("job_category"), data.get("category"), data.get("department"), data.get("team"))
     job_type = _first_string(data.get("employment_type"), data.get("job_type"), data.get("type"))
     location = _first_string(data.get("location"), data.get("candidate_location"), data.get("workplace_type"))
     compensation = _compensation(data)
-    published_at = _first_string(data.get("published_at"), data.get("published_date"), data.get("date_posted"))
+    published_at = _first_string(data.get("posted_at"), data.get("published_at"), data.get("published_date"), data.get("date_posted"))
     beginner_friendly = data.get("beginner_friendly") if isinstance(data.get("beginner_friendly"), bool) else None
     return Opportunity(
         opportunity_id=f"{source.casefold().replace(' ', '-')}:{identifier}",
@@ -106,6 +106,8 @@ def _strings(value: Any) -> tuple[str, ...]:
     result: list[str] = []
     seen: set[str] = set()
     for item in value:
+        if isinstance(item, dict):
+            item = item.get("label") or item.get("name")
         if isinstance(item, str) and item.strip() and item.casefold() not in seen:
             result.append(item.strip())
             seen.add(item.casefold())
@@ -113,7 +115,7 @@ def _strings(value: Any) -> tuple[str, ...]:
 
 
 def _compensation(data: dict[str, Any]) -> str | None:
-    direct = _first_string(data.get("salary"), data.get("compensation"), data.get("pay"))
+    direct = _first_string(data.get("salary_summary"), data.get("salary"), data.get("compensation"), data.get("pay"))
     if direct:
         return direct
     minimum = data.get("salary_min") or data.get("min_salary")
