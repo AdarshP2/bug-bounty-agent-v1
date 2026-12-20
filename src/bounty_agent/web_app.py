@@ -24,6 +24,8 @@ from .github_workflow import discover_github_bounties
 from .jobs_workflow import JobProfile, discover_remote_jobs
 from .models import PLATFORMS, Program, normalize_program
 from .opire_data_source import OpireFetchError, fetch_opire_rewards
+from .opportunity_feed_cache import OpportunityFeedError, fetch_cached_opportunities
+from .opportunity_workflow import match_opportunities
 from .remotive_data_source import RemotiveFetchError
 from .remotive_feed_cache import PublicFeedCacheError, fetch_cached_remotive_jobs
 from .workflow import discover_opportunities
@@ -165,6 +167,49 @@ async def jobs(request: Request) -> JSONResponse:
                     "salary": item.job.salary,
                     "publication_date": item.job.publication_date,
                     "fetched_at": item.job.fetched_at,
+                    "fit_score": item.score,
+                    "matched_skills": list(item.matched_skills),
+                    "evidence": list(item.evidence),
+                    "review_notes": list(item.review_notes),
+                }
+                for item in matches
+            ]
+        }
+    )
+
+
+async def opportunities(request: Request) -> JSONResponse:
+    """Unified product feed across ATS, remote jobs, and future providers."""
+    payload = await _parse_payload(
+        request,
+        {"skills", "sectors", "locations", "job_types", "limit"},
+    )
+    profile = JobProfile(
+        skills=_terms(payload, "skills"),
+        sectors=_terms(payload, "sectors"),
+        locations=_terms(payload, "locations"),
+        job_types=_terms(payload, "job_types"),
+    )
+    limit = _limit(payload)
+    matches = await run_in_threadpool(
+        lambda: match_opportunities(fetch_cached_opportunities(), profile, limit=limit)
+    )
+    return JSONResponse(
+        {
+            "results": [
+                {
+                    "id": item.opportunity.opportunity_id,
+                    "title": item.opportunity.title,
+                    "organization": item.opportunity.organization,
+                    "url": item.opportunity.url,
+                    "source": item.opportunity.source,
+                    "attribution": item.opportunity.attribution,
+                    "category": item.opportunity.category,
+                    "job_type": item.opportunity.job_type,
+                    "location": item.opportunity.location,
+                    "compensation": item.opportunity.compensation,
+                    "published_at": item.opportunity.published_at,
+                    "trust_score": item.opportunity.trust_score,
                     "fit_score": item.score,
                     "matched_skills": list(item.matched_skills),
                     "evidence": list(item.evidence),
@@ -349,6 +394,7 @@ app = Starlette(
     routes=[
         Route("/", homepage, methods=["GET"]),
         Route("/api/health", health, methods=["GET"]),
+        Route("/api/opportunities", opportunities, methods=["POST"]),
         Route("/api/jobs", jobs, methods=["POST"]),
         Route("/api/bounties", bounties, methods=["POST"]),
         Route("/api/github-issues", github_issues, methods=["POST"]),
@@ -362,6 +408,7 @@ app = Starlette(
         GitHubSearchError: _upstream_error,
         OpireFetchError: _upstream_error,
         RemotiveFetchError: _upstream_error,
+        OpportunityFeedError: _cache_error,
         PublicFeedCacheError: _cache_error,
     },
 )

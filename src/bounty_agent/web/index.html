@@ -40,14 +40,15 @@
         </div>
 
         <div class="tabs" role="tablist" aria-label="Opportunity type">
-          <button class="tab active" id="tab-jobs" type="button" role="tab" aria-selected="true" data-kind="jobs">Remote jobs</button>
+          <button class="tab active" id="tab-opportunities" type="button" role="tab" aria-selected="true" data-kind="opportunities">All opportunities</button>
+          <button class="tab" id="tab-jobs" type="button" role="tab" aria-selected="false" data-kind="jobs">Remote jobs</button>
           <button class="tab" id="tab-bounties" type="button" role="tab" aria-selected="false" data-kind="bounties">Bounty programs</button>
           <button class="tab" id="tab-github" type="button" role="tab" aria-selected="false" data-kind="github">GitHub issues</button>
           <button class="tab" id="tab-opire" type="button" role="tab" aria-selected="false" data-kind="opire">Opire rewards</button>
         </div>
 
         <form id="search-form">
-          <div class="field-grid" id="fields-jobs">
+          <div class="field-grid" id="fields-opportunities">
             <label class="field wide">Skills <span>Separate with commas</span>
               <input name="skills" type="text" maxlength="1600" placeholder="Python, data analysis, customer support" autocomplete="off">
             </label>
@@ -56,6 +57,20 @@
             </label>
             <label class="field">Location
               <input name="locations" type="text" maxlength="1600" placeholder="Worldwide, United States" autocomplete="off">
+            </label>
+            <label class="field">Work type
+              <input name="job_types" type="text" maxlength="1600" placeholder="Contract, freelance" autocomplete="off">
+            </label>
+          </div>
+          <div class="field-grid hidden" id="fields-jobs">
+            <label class="field wide">Skills <span>Separate with commas</span>
+              <input name="skills" type="text" maxlength="1600" placeholder="Python, data analysis, customer support" autocomplete="off">
+            </label>
+            <label class="field">Sector
+              <input name="sectors" type="text" maxlength="1600" placeholder="Software development" autocomplete="off">
+            </label>
+            <label class="field">Location
+              <input name="locations" type="text" maxlength="1600" placeholder="Worldwide, India" autocomplete="off">
             </label>
             <label class="field">Work type
               <input name="job_types" type="text" maxlength="1600" placeholder="Contract, freelance" autocomplete="off">

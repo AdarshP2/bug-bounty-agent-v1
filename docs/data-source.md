@@ -1,5 +1,13 @@
 # Bounty data source
 
+## Universal opportunity feed
+
+The website's primary product endpoint is now `POST /api/opportunities`. It
+uses a provider-neutral model so ATS listings, remote jobs, public-sector
+roles, creator work, and specialized bounty sources can be ranked together.
+See [the opportunity feed design](opportunity-feed.md) for the normalization,
+attribution, freshness, and source-policy rules.
+
 ## Upstream
 
 The project reads the public

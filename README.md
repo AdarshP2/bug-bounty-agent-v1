@@ -26,6 +26,8 @@ Implemented:
 - Rank job listings using deterministic, explainable skill, sector, location,
   work-type, and recency matches; visa/work authorization eligibility remains
   unverified.
+- Rank a provider-neutral opportunity feed that can include ATS Scrapers data,
+  public-sector roles, remote jobs, and specialized work sources.
 - Rank GitHub issue candidates with a fixed, explainable score and expose issue
   update and fetch timestamps alongside evidence.
 - Serve read-only opportunity and scope tools over MCP's JSON-RPC stdio
@@ -109,7 +111,8 @@ create accounts or perform applications, claims, target testing, or payments.
 ### AWS Lambda deployment
 
 `template.yaml` creates an API Gateway HTTP API, a throttled Lambda function,
-and a private encrypted S3 bucket that caches only the public Remotive feed.
+and a private encrypted S3 bucket that caches normalized public opportunity
+feeds.
 Lambda access is restricted to that one S3 object; no database, user profile,
 or credential storage is provisioned. The API is public and anonymous, so it
 must remain limited to public, read-only discovery.
@@ -118,7 +121,9 @@ The deployed AWS architecture is intentionally small: API Gateway HTTP API ->
 Lambda -> private S3 feed cache. DynamoDB is not provisioned because the
 current application is anonymous, stateless, and read-only. See
 [`docs/aws-configuration.md`](docs/aws-configuration.md) for AWS configuration,
-CI/CD, security controls, and the future database decision.
+CI/CD, security controls, and the future database decision. See
+[`docs/opportunity-feed.md`](docs/opportunity-feed.md) for the universal feed
+and ATS ingestion design.
 
 Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 and [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).

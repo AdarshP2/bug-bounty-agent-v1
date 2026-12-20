@@ -3,9 +3,10 @@ const statusMessage = document.querySelector("#status");
 const results = document.querySelector("#results");
 const tabs = [...document.querySelectorAll(".tab")];
 const searchButton = form.querySelector(".search-button");
-let activeKind = "jobs";
+let activeKind = "opportunities";
 
 const endpointByKind = {
+  opportunities: "/api/opportunities",
   jobs: "/api/jobs",
   bounties: "/api/bounties",
   github: "/api/github-issues",
@@ -50,6 +51,16 @@ function safeLink(value) {
 }
 
 function resultDetails(kind, item) {
+  if (kind === "opportunities") {
+    return {
+      title: item.title,
+      subtitle: [item.organization, item.category, item.job_type, item.location].filter(Boolean).join(" · "),
+      url: item.url,
+      score: `Fit ${item.fit_score}/100 · Trust ${item.trust_score}/100`,
+      tags: [...(item.matched_skills ?? []), ...(item.evidence ?? [])],
+      review: item.review_notes ?? [],
+    };
+  }
   if (kind === "jobs") {
     return {
       title: item.title,
@@ -138,7 +149,7 @@ function requestBody() {
   const fieldValue = (name) =>
     document.querySelector(`#fields-${activeKind} [name="${name}"]`)?.value ?? "";
   const limit = Number(form.querySelector('[name="limit"]').value);
-  if (activeKind === "jobs") {
+  if (activeKind === "opportunities" || activeKind === "jobs") {
     return {
       skills: splitTerms(fieldValue("skills")),
       sectors: splitTerms(fieldValue("sectors")),

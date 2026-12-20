@@ -55,7 +55,9 @@ Resources:
               Action:
                 - s3:GetObject
                 - s3:PutObject
-              Resource: !Sub "${PublicFeedCache.Arn}/public-feed/remotive-jobs-v1.json"
+              Resource:
+                - !Sub "${PublicFeedCache.Arn}/public-feed/remotive-jobs-v1.json"
+                - !Sub "${PublicFeedCache.Arn}/public-feed/opportunities-v1.json"
       Events:
         RootPath:
           Type: HttpApi
@@ -75,5 +77,5 @@ Outputs:
     Description: Public HTTPS website and same-origin JSON API.
     Value: !Sub "https://${ScoutApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"
   FeedCacheBucket:
-    Description: Private cache containing only publicly available Remotive listings.
+    Description: Private cache containing normalized public opportunity listings.
     Value: !Ref PublicFeedCache
