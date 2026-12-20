@@ -3,17 +3,34 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bug-bounty-agent"
+name = "open-work-scout"
 version = "0.1.0"
-description = "Read-only discovery and management tools for authorized bug bounty work"
+description = "Local-first, explainable discovery for jobs, open-source work, and bug bounties"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "langgraph>=0.2,<2",
+    "mcp>=1.0,<2",
+    "starlette>=1.3.1,<2",
+    "uvicorn>=0.30,<1",
+]
+
+[project.optional-dependencies]
+aws = [
+    "boto3>=1.35,<2",
+    "mangum>=0.19,<1",
+]
 
 [project.scripts]
+work-scout = "bounty_agent.cli:main"
+work-scout-mcp = "bounty_agent.mcp_server:main"
 bounty-agent = "bounty_agent.cli:main"
+bounty-agent-mcp = "bounty_agent.mcp_server:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+bounty_agent = ["web/*.html", "web/assets/*.css", "web/assets/*.js"]

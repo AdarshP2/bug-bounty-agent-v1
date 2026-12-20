@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101815">
+    <meta name="description" content="A free, explainable scout for remote jobs, open-source work, and bug bounty programs.">
+    <title>Open Work Scout</title>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="/assets/site.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Open Work Scout home">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        <span>Open Work <strong>Scout</strong></span>
+      </a>
+      <span class="read-only">PUBLIC LISTINGS · HUMAN-REVIEWED</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow"><span class="status-dot"></span> A calmer way to find your next opportunity</p>
+        <h1>Find work that<br><span>fits your skills.</span></h1>
+        <p class="hero-copy">Search public remote roles, open-source rewards, and authorized bounty programs. Every match shows its evidence, source, and what you should verify.</p>
+        <div class="trust-row">
+          <span><b aria-hidden="true">✓</b> No account required</span>
+          <span><b aria-hidden="true">✓</b> No credentials collected</span>
+          <span><b aria-hidden="true">✓</b> You stay in control</span>
+        </div>
+      </section>
+
+      <section class="scout" aria-labelledby="scout-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR OPPORTUNITY SCOUT</p>
+            <h2 id="scout-title">What are you looking for?</h2>
+          </div>
+          <span class="read-only">READ-ONLY DISCOVERY</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Opportunity type">
+          <button class="tab active" id="tab-opportunities" type="button" role="tab" aria-selected="true" data-kind="opportunities">All opportunities</button>
+          <button class="tab" id="tab-jobs" type="button" role="tab" aria-selected="false" data-kind="jobs">Remote jobs</button>
+          <button class="tab" id="tab-bounties" type="button" role="tab" aria-selected="false" data-kind="bounties">Bounty programs</button>
+          <button class="tab" id="tab-github" type="button" role="tab" aria-selected="false" data-kind="github">GitHub issues</button>
+          <button class="tab" id="tab-opire" type="button" role="tab" aria-selected="false" data-kind="opire">Opire rewards</button>
+        </div>
+
+        <form id="search-form">
+          <div class="field-grid" id="fields-opportunities">
+            <label class="field wide">Skills <span>Separate with commas</span>
+              <input name="skills" type="text" maxlength="1600" placeholder="Python, data analysis, customer support" autocomplete="off">
+            </label>
+            <label class="field">Sector
+              <input name="sectors" type="text" maxlength="1600" placeholder="Software development" autocomplete="off">
+            </label>
+            <label class="field">Location
+              <input name="locations" type="text" maxlength="1600" placeholder="Worldwide, United States" autocomplete="off">
+            </label>
+            <label class="field">Work type
+              <input name="job_types" type="text" maxlength="1600" placeholder="Contract, freelance" autocomplete="off">
+            </label>
+          </div>
+          <div class="field-grid hidden" id="fields-jobs">
+            <label class="field wide">Skills <span>Separate with commas</span>
+              <input name="skills" type="text" maxlength="1600" placeholder="Python, data analysis, customer support" autocomplete="off">
+            </label>
+            <label class="field">Sector
+              <input name="sectors" type="text" maxlength="1600" placeholder="Software development" autocomplete="off">
+            </label>
+            <label class="field">Location
+              <input name="locations" type="text" maxlength="1600" placeholder="Worldwide, India" autocomplete="off">
+            </label>
+            <label class="field">Work type
+              <input name="job_types" type="text" maxlength="1600" placeholder="Contract, freelance" autocomplete="off">
+            </label>
+          </div>
+          <div class="field-grid hidden" id="fields-bounties">
+            <label class="field wide">Platforms
+              <select name="platforms" multiple size="4" aria-label="Select bounty platforms">
+                <option value="bugcrowd" selected>Bugcrowd</option>
+                <option value="hackerone" selected>HackerOne</option>
+                <option value="intigriti" selected>Intigriti</option>
+                <option value="yeswehack" selected>YesWeHack</option>
+              </select>
+              <span>Use Ctrl/Cmd to change multiple selections.</span>
+            </label>
+          </div>
+          <div class="field-grid hidden" id="fields-github">
+            <label class="field">Skills to match
+              <input name="skills" type="text" maxlength="1600" placeholder="Python, security, docs" autocomplete="off">
+            </label>
+            <label class="field">Repository (optional)
+              <input name="repository" type="text" maxlength="120" placeholder="owner/repository" autocomplete="off">
+            </label>
+          </div>
+          <div class="field-grid hidden" id="fields-opire">
+            <label class="field wide">Programming language
+              <input name="language" type="text" maxlength="80" placeholder="Python" autocomplete="off">
+            </label>
+          </div>
+          <div class="form-footer">
+            <label class="limit-field">Results
+              <select name="limit">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+              </select>
+            </label>
+            <button class="search-button" type="submit"><span>Find opportunities</span><span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <p class="privacy-note">Your search preferences are sent over HTTPS to rank public listings, used for this request only, and not saved.</p>
+        <div id="status" class="status" role="status" aria-live="polite">Choose a search type and add any preferences to get started.</div>
+        <section id="results" class="results" aria-label="Search results"></section>
+      </section>
+
+      <section class="principles" aria-label="How Open Work Scout works">
+        <article><span class="principle-number">01</span><h3>Evidence, not hype</h3><p>Scores explain which details matched. They are not a promise of a job, reward, or payment.</p></article>
+        <article><span class="principle-number">02</span><h3>Your profile stays yours</h3><p>Preferences are sent over HTTPS for this search only. The app does not create an account or save your profile.</p></article>
+        <article><span class="principle-number">03</span><h3>You make the call</h3><p>We never apply, claim work, test targets, submit reports, or handle payments for you.</p></article>
+      </section>
+
+      <aside class="notice">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p><strong>Always verify before acting.</strong> Listings may be stale or unverified. Confirm current terms, authorization, eligibility, compensation, and application details on the original source. Visa and work authorization eligibility are not assessed.</p>
+      </aside>
+    </main>
+
+    <footer>
+      <span>Open Work Scout · Free discovery, human decisions.</span>
+      <span>Opportunity data belongs to its original sources.</span>
+    </footer>
+  </body>
+</html>

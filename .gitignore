@@ -8,3 +8,7 @@ venv/
 htmlcov/
 dist/
 build/
+*.egg-info/
+.bounty-agent/
+.aws-sam/
+samconfig.toml
