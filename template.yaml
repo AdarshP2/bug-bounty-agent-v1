@@ -72,6 +72,34 @@ Resources:
             Path: /{proxy+}
             Method: ANY
 
+  FeedRefreshFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: .
+      Handler: bounty_agent.feed_refresh.handler
+      MemorySize: 512
+      Timeout: 60
+      Tracing: PassThrough
+      Environment:
+        Variables:
+          PUBLIC_FEED_CACHE_BUCKET: !Ref PublicFeedCache
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource:
+                - !Sub "${PublicFeedCache.Arn}/public-feed/remotive-jobs-v1.json"
+                - !Sub "${PublicFeedCache.Arn}/public-feed/opportunities-v1.json"
+      Events:
+        DailyRefresh:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 day)
+            Enabled: true
+
 Outputs:
   PublicWebsiteUrl:
     Description: Public HTTPS website and same-origin JSON API.
