@@ -8,6 +8,7 @@ import re
 
 from .jobs_workflow import JobProfile
 from .opportunity_models import Opportunity
+from .location_matching import location_matches
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ def _match(item: Opportunity, profile: JobProfile, as_of: datetime) -> Opportuni
     if profile.sectors and item.category and any(_contains(item.category, sector) for sector in profile.sectors):
         score += 15
         evidence.append(f"Category matches preferred sector: {item.category}")
-    if profile.locations and item.location and any(location.casefold() in item.location.casefold() for location in profile.locations):
+    if profile.locations and item.location and any(location_matches(location, item.location) for location in profile.locations):
         score += 15
         evidence.append(f"Location matches preference: {item.location}")
     if profile.job_types and item.job_type and any(job_type.casefold() == item.job_type.casefold() for job_type in profile.job_types):

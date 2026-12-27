@@ -8,6 +8,32 @@ roles, creator work, and specialized bounty sources can be ranked together.
 See [the opportunity feed design](opportunity-feed.md) for the normalization,
 attribution, freshness, and source-policy rules.
 
+## Vetted source catalog
+
+The read-only `GET /api/sources` endpoint exposes the sources that the product
+knows about and their policy state. The useful source families are:
+
+- **Active public feeds:** Remotive, GitHub Issues, Opire, and the existing
+  public bounty snapshots.
+- **ATS-backed employer careers:** Greenhouse, Lever, Ashby, Workday,
+  SmartRecruiters, SuccessFactors, and similar providers supported by
+  [ATS Scrapers](https://github.com/kalil0321/ats-scrapers). These provide much
+  better employer, country, remote, posted-time, and direct-application fields
+  than broad search-page scraping.
+- **Public employment services:** USAJOBS, EURES, Job Bank Canada, and
+  MyCareersFuture, subject to each service's API or redistribution policy.
+
+The project does not treat Naukri, Glassdoor, Upwork, LinkedIn, or any
+login-protected/anti-automation board as an ingestible source without written
+permission or an official API. `mcp-read-website-fast` can be useful for a
+human-directed, permitted page read, but it is not a source license and is not
+used as a public Lambda scraping proxy. Its own documentation notes that some
+sites block automation and JavaScript-heavy pages are not supported.
+
+Every future adapter must preserve the original application URL, source name,
+country/remote evidence, posted and fetched timestamps, attribution, and a
+source-specific retention/rate-limit policy.
+
 ## Recommended expansion: ATS Scrapers
 
 For broader job coverage, use the public

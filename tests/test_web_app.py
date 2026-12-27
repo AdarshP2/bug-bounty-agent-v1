@@ -30,6 +30,9 @@ class WebAppTests(unittest.TestCase):
         self.assertIn("script-src 'self'", response.headers["content-security-policy"])
         self.assertEqual(self.client.get("/privacy").status_code, 200)
         self.assertIn("Your search stays yours", self.client.get("/privacy").text)
+        sources = self.client.get("/api/sources")
+        self.assertEqual(sources.status_code, 200)
+        self.assertIn("Remotive", {item["name"] for item in sources.json()["sources"]})
         self.assertEqual(
             self.client.get("/assets/site.js").status_code,
             200,

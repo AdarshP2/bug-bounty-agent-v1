@@ -10,6 +10,7 @@ from typing import Callable, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from .remotive_data_source import RemoteJob, fetch_remotive_jobs
+from .location_matching import location_matches
 
 
 DEFAULT_JOB_FEED_LIMIT = 100
@@ -89,8 +90,7 @@ def _assess_job(job: RemoteJob, profile: JobProfile, as_of: datetime) -> JobMatc
             evidence.append(f"Listing category matches a preferred sector: {job.category}")
 
     if profile.locations and job.candidate_location:
-        location_text = job.candidate_location.casefold()
-        if any(location.casefold() in location_text for location in _terms(profile.locations)):
+        if any(location_matches(location, job.candidate_location) for location in _terms(profile.locations)):
             score += 20
             evidence.append(
                 f"Candidate location includes a preferred location: {job.candidate_location}"

@@ -28,6 +28,7 @@ from .opportunity_feed_cache import OpportunityFeedError, fetch_cached_opportuni
 from .opportunity_workflow import match_opportunities
 from .remotive_data_source import RemotiveFetchError
 from .remotive_feed_cache import PublicFeedCacheError, fetch_cached_remotive_jobs
+from .source_catalog import list_sources
 from .workflow import discover_opportunities
 
 
@@ -138,6 +139,10 @@ async def health(_: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
 
 
+async def sources(_: Request) -> JSONResponse:
+    return JSONResponse({"sources": list_sources()})
+
+
 async def jobs(request: Request) -> JSONResponse:
     payload = await _parse_payload(
         request,
@@ -213,6 +218,7 @@ async def opportunities(request: Request) -> JSONResponse:
                     "location": item.opportunity.location,
                     "compensation": item.opportunity.compensation,
                     "published_at": item.opportunity.published_at,
+                    "fetched_at": item.opportunity.fetched_at,
                     "trust_score": item.opportunity.trust_score,
                     "fit_score": item.score,
                     "matched_skills": list(item.matched_skills),
@@ -402,6 +408,7 @@ app = Starlette(
         Route("/", homepage, methods=["GET"]),
         Route("/privacy", privacy, methods=["GET"]),
         Route("/api/health", health, methods=["GET"]),
+        Route("/api/sources", sources, methods=["GET"]),
         Route("/api/opportunities", opportunities, methods=["POST"]),
         Route("/api/jobs", jobs, methods=["POST"]),
         Route("/api/bounties", bounties, methods=["POST"]),
