@@ -2,6 +2,7 @@ const form = document.querySelector("#search-form");
 const statusMessage = document.querySelector("#status");
 const results = document.querySelector("#results");
 const tabs = [...document.querySelectorAll(".tab")];
+const platformOptions = [...document.querySelectorAll(".platform-option")];
 const searchButton = form.querySelector(".search-button");
 let activeKind = "opportunities";
 
@@ -159,8 +160,9 @@ function requestBody() {
     };
   }
   if (activeKind === "bounties") {
-    const platforms = [...document.querySelector(`#fields-${activeKind} [name="platforms"]`).selectedOptions]
-      .map((option) => option.value);
+    const platforms = platformOptions
+      .filter((option) => option.classList.contains("selected"))
+      .map((option) => option.dataset.platform);
     return { platforms, limit };
   }
   if (activeKind === "github") {
@@ -176,6 +178,12 @@ function requestBody() {
 }
 
 for (const tab of tabs) tab.addEventListener("click", () => setKind(tab.dataset.kind));
+for (const option of platformOptions) {
+  option.addEventListener("click", () => {
+    const selected = option.classList.toggle("selected");
+    option.setAttribute("aria-pressed", String(selected));
+  });
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

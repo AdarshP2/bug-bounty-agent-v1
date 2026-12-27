@@ -60,6 +60,7 @@ h2 { margin-bottom: 0; font: 700 22px Manrope, sans-serif; letter-spacing: -.6px
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .hidden { display: none; }
 .field { display: flex; flex-direction: column; gap: 8px; color: #384940; font-size: 12px; font-weight: 600; }
+.field-label { color: #384940; font-size: 12px; font-weight: 600; }
 .field > span { display: inline; color: #87918c; font-size: 10px; font-weight: 400; }
 .field.wide { grid-column: 1 / -1; }
 .field input, .field select, .limit-field select { min-width: 0; border: 1px solid #dce4df; border-radius: 8px; outline: 0; background: #fff; color: var(--ink); font: 400 13px "DM Sans", sans-serif; }
@@ -68,6 +69,13 @@ h2 { margin-bottom: 0; font: 700 22px Manrope, sans-serif; letter-spacing: -.6px
 .field input:focus, .field select:focus, .limit-field select:focus { border-color: #69a781; box-shadow: 0 0 0 3px rgba(35,123,85,.1); }
 .field select { padding: 8px; }
 .field select option { padding: 7px; }
+.platform-picker { display: flex; flex-wrap: wrap; gap: 9px; }
+.platform-option { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; border: 1px solid #dce4df; border-radius: 10px; padding: 8px 12px; color: #64736c; background: #fff; font: 600 12px "DM Sans", sans-serif; cursor: pointer; transition: border-color .15s, background .15s, color .15s, transform .15s; }
+.platform-option:hover { border-color: #9bc8ab; color: var(--green); background: #f7fbf8; transform: translateY(-1px); }
+.platform-option.selected { border-color: #a9d5b7; color: #17613f; background: var(--mint); box-shadow: 0 0 0 2px rgba(35,123,85,.05); }
+.platform-option:focus-visible { outline: 3px solid rgba(35,123,85,.18); outline-offset: 2px; }
+.platform-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #fff; background: #69877a; font: 700 11px Manrope, sans-serif; }
+.platform-option.selected .platform-mark { background: var(--green); }
 .form-footer { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-top: 22px; }
 .privacy-note { margin: 14px 0 0; color: #859088; font-size: 10px; line-height: 1.5; }
 .limit-field { display: flex; align-items: center; gap: 9px; color: #67756d; font-size: 11px; }
