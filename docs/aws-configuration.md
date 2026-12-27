@@ -43,8 +43,8 @@ before using the account; a budget alert does not itself cap spending.
 GitHub Actions does not use AWS access keys. The repository has the GitHub OIDC
 provider and a deployment role named `GitHubActionsOpenWorkScoutDeploy`. Its
 trust policy is restricted to the `production` environment subject for this
-repository. GitHub stores the role ARN as the encrypted
-`AWS_DEPLOY_ROLE_ARN` secret in that environment.
+repository. The workflow stores the non-sensitive role ARN directly in
+`.github/workflows/deploy.yml`.
 
 The `production` environment is limited to protected branches, and `main`
 requires pull-request approval and the `test-and-scan` check. The deployment
