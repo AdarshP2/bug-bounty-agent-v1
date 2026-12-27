@@ -22,7 +22,14 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(response.headers["x-content-type-options"], "nosniff")
         self.assertEqual(response.headers["x-frame-options"], "DENY")
         self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(
+            response.headers["strict-transport-security"],
+            "max-age=31536000; includeSubDomains",
+        )
+        self.assertEqual(response.headers["cross-origin-resource-policy"], "same-origin")
         self.assertIn("script-src 'self'", response.headers["content-security-policy"])
+        self.assertEqual(self.client.get("/privacy").status_code, 200)
+        self.assertIn("Your search stays yours", self.client.get("/privacy").text)
         self.assertEqual(
             self.client.get("/assets/site.js").status_code,
             200,

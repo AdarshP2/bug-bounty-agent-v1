@@ -36,6 +36,8 @@ Implemented:
   jobs, public bounty programs, GitHub bounty issues, and Opire rewards.
 - Provide an AWS Lambda and API Gateway deployment template with a private,
   encrypted S3 cache for public Remotive listings.
+- Provide a public privacy page, source/freshness disclosure in the UI, and
+  browser security headers suitable for the anonymous read-only service.
 
 Not implemented: login, persistent user profiles or chat history, job
 applications or tracking, LLM integrations, target testing, vulnerability

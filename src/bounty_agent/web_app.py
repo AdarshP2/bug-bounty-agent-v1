@@ -130,6 +130,10 @@ async def homepage(_: Request) -> FileResponse:
     return FileResponse(_WEB_DIR / "index.html", media_type="text/html")
 
 
+async def privacy(_: Request) -> FileResponse:
+    return FileResponse(_WEB_DIR / "privacy.html", media_type="text/html")
+
+
 async def health(_: Request) -> JSONResponse:
     return JSONResponse({"status": "ok"})
 
@@ -385,6 +389,9 @@ class _SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
         response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -393,6 +400,7 @@ app = Starlette(
     debug=False,
     routes=[
         Route("/", homepage, methods=["GET"]),
+        Route("/privacy", privacy, methods=["GET"]),
         Route("/api/health", health, methods=["GET"]),
         Route("/api/opportunities", opportunities, methods=["POST"]),
         Route("/api/jobs", jobs, methods=["POST"]),

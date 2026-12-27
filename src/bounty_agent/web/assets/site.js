@@ -51,6 +51,13 @@ function safeLink(value) {
   }
 }
 
+function retrievedLabel(value) {
+  if (typeof value !== "string" || !value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return `Retrieved ${date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
+}
+
 function resultDetails(kind, item) {
   if (kind === "opportunities") {
     return {
@@ -142,6 +149,8 @@ function renderResults(kind, items) {
     if (details.review.length) {
       addText(card, "p", "review", details.review.slice(0, 3).join(" "));
     }
+    const retrieved = retrievedLabel(item.fetched_at);
+    if (retrieved) addText(card, "p", "result-freshness", retrieved);
     results.append(card);
   }
 }
@@ -190,7 +199,7 @@ form.addEventListener("submit", async (event) => {
   searchButton.disabled = true;
   results.replaceChildren();
   statusMessage.classList.remove("error");
-  statusMessage.textContent = "Searching public listings… Your preferences are used only for this search.";
+  statusMessage.textContent = "Searching public listings · your preferences are used only for this search.";
   try {
     const response = await fetch(endpointByKind[activeKind], {
       method: "POST",
