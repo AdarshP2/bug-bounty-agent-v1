@@ -8,6 +8,33 @@ roles, creator work, and specialized bounty sources can be ranked together.
 See [the opportunity feed design](opportunity-feed.md) for the normalization,
 attribution, freshness, and source-policy rules.
 
+## Recommended expansion: ATS Scrapers
+
+For broader job coverage, use the public
+[`kalil0321/ats-scrapers`](https://github.com/kalil0321/ats-scrapers) dataset as
+an ingestion input, not as a live scraper behind a user request. Its normalized
+schema includes an employer, title, direct URL, ATS identity, location/remote
+signals, compensation fields, and posted/fetched timestamps. That is a much
+better foundation for a general side-income scout than a hard-coded list of
+platform names.
+
+The safe ingestion design is:
+
+1. A scheduled job downloads a pinned release or documented export into a
+   quarantine area.
+2. Schema validation rejects malformed rows, unsafe URLs, missing source
+   identity, and records outside the freshness window.
+3. Deduplication uses the source/ATS identifier and canonical URL.
+4. Only a small last-known-good, normalized snapshot is published to the
+   private feed cache.
+5. The UI exposes source, direct link, posted date, fetched date, remote scope,
+   and a verification checklist for every result.
+
+Do not import the full multi-million-row dataset into Lambda or silently
+redistribute records without checking the source's license and attribution
+requirements. The first production slice should be recent remote/contract/
+freelance roles, with source health and freshness visible to users.
+
 ## Upstream
 
 The project reads the public
