@@ -93,12 +93,24 @@ Resources:
               Resource:
                 - !Sub "${PublicFeedCache.Arn}/public-feed/remotive-jobs-v1.json"
                 - !Sub "${PublicFeedCache.Arn}/public-feed/opportunities-v1.json"
-      Events:
-        DailyRefresh:
-          Type: Schedule
-          Properties:
-            Schedule: rate(1 day)
-            Enabled: true
+
+  FeedRefreshSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: open-work-scout-feed-refresh-v2
+      ScheduleExpression: rate(1 day)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt FeedRefreshFunction.Arn
+          Id: FeedRefreshTarget
+
+  FeedRefreshSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref FeedRefreshFunction
+      Principal: events.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:rule/open-work-scout-feed-refresh-v2"
 
 Outputs:
   PublicWebsiteUrl:
