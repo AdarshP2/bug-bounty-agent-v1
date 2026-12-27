@@ -38,6 +38,8 @@ Implemented:
   encrypted S3 cache for public Remotive listings.
 - Provide a public privacy page, source/freshness disclosure in the UI, and
   browser security headers suitable for the anonymous read-only service.
+- Expose a vetted source catalog at `GET /api/sources` and normalize common
+  country/remote location aliases without making eligibility claims.
 
 Not implemented: login, persistent user profiles or chat history, job
 applications or tracking, LLM integrations, target testing, vulnerability
