@@ -4,8 +4,10 @@
 and merge through a pull request after the CI workflow passes.
 
 The production workflow deploys only from `main` and authenticates to AWS with
-GitHub OIDC. The repository's protected `production` environment contains the
-encrypted secret `AWS_DEPLOY_ROLE_ARN`. The AWS role trusts only this
+GitHub OIDC. The workflow targets
+`arn:aws:iam::961341535452:role/GitHubActionsOpenWorkScoutDeploy` explicitly. A
+role ARN is not a credential, and keeping it in the workflow avoids a stale
+repository secret selecting the wrong AWS role. The AWS role trusts only this
 repository's `production` environment subject, while GitHub restricts that
 environment to protected branches. The role is scoped to the existing
 CloudFormation stack, SAM artifact prefix, Lambda function, API Gateway

@@ -12,3 +12,4 @@ build/
 .bounty-agent/
 .aws-sam/
 samconfig.toml
+.certs/

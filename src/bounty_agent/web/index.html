@@ -77,15 +77,16 @@
             </label>
           </div>
           <div class="field-grid hidden" id="fields-bounties">
-            <label class="field wide">Platforms
-              <select name="platforms" multiple size="4" aria-label="Select bounty platforms">
-                <option value="bugcrowd" selected>Bugcrowd</option>
-                <option value="hackerone" selected>HackerOne</option>
-                <option value="intigriti" selected>Intigriti</option>
-                <option value="yeswehack" selected>YesWeHack</option>
-              </select>
-              <span>Use Ctrl/Cmd to change multiple selections.</span>
-            </label>
+            <div class="field wide">
+              <span class="field-label">Platforms</span>
+              <div class="platform-picker" role="group" aria-label="Select bounty platforms">
+                <button class="platform-option selected" type="button" aria-pressed="true" data-platform="bugcrowd"><span class="platform-mark">B</span>Bugcrowd</button>
+                <button class="platform-option selected" type="button" aria-pressed="true" data-platform="hackerone"><span class="platform-mark">H</span>HackerOne</button>
+                <button class="platform-option selected" type="button" aria-pressed="true" data-platform="intigriti"><span class="platform-mark">I</span>Intigriti</button>
+                <button class="platform-option selected" type="button" aria-pressed="true" data-platform="yeswehack"><span class="platform-mark">Y</span>YesWeHack</button>
+              </div>
+              <span>Select one or more platforms to include.</span>
+            </div>
           </div>
           <div class="field-grid hidden" id="fields-github">
             <label class="field">Skills to match
