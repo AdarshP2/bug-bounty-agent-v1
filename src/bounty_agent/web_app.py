@@ -21,6 +21,7 @@ from starlette.applications import Starlette
 from .data_source import SnapshotFetchError, fetch_snapshot
 from .github_data_source import GitHubSearchError
 from .github_workflow import discover_github_bounties
+from .himalayas_data_source import HimalayasFetchError, fetch_himalayas_jobs
 from .jobs_workflow import JobProfile, discover_remote_jobs
 from .models import PLATFORMS, Program, normalize_program
 from .opire_data_source import OpireFetchError, fetch_opire_rewards
@@ -156,11 +157,22 @@ async def jobs(request: Request) -> JSONResponse:
         job_types=_terms(payload, "job_types"),
     )
     limit = _limit(payload)
+    include_india = any(location_matches(term, "India") for term in profile.locations)
+
+    def load_jobs(requested_limit: int):
+        jobs = fetch_cached_remotive_jobs(requested_limit)
+        if include_india:
+            try:
+                jobs.extend(fetch_himalayas_jobs(requested_limit, country="India"))
+            except HimalayasFetchError:
+                pass
+        return jobs
+
     matches = await run_in_threadpool(
         discover_remote_jobs,
         profile,
         limit=limit,
-        job_loader=fetch_cached_remotive_jobs,
+        job_loader=load_jobs,
     )
     return JSONResponse(
         {
