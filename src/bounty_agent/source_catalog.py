@@ -34,6 +34,16 @@ _SOURCES = (
         "https://remotive.com/",
     ),
     SourceSpec(
+        "himalayas",
+        "Himalayas",
+        "remote jobs API",
+        "free public API",
+        "active",
+        "country-filtered remote listings",
+        "Use the applicationLink unchanged and show Himalayas attribution; India filtering is supported server-side.",
+        "https://himalayas.app/api",
+    ),
+    SourceSpec(
         "ats-scrapers",
         "ATS Scrapers / Stapply dataset",
         "normalized ATS dataset",
