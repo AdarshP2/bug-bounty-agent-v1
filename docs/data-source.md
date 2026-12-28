@@ -93,6 +93,20 @@ unverified evidence; check the current Opire listing, funding, eligibility,
 claim status, acceptance criteria, and payout terms before doing any work.
 The MCP tool intentionally does not claim, submit, or accept anything.
 
+## Himalayas India feed
+
+`himalayas_data_source.py` uses Himalayas' documented public JSON search API
+with `country=India` during the scheduled refresh. The adapter preserves the
+Himalayas application link, maps the source employment type and salary fields,
+and records `India / remote` as the source-filtered location evidence. This
+provides a useful India slice for full-time and contract remote work without
+scraping Naukri or Glassdoor.
+
+Himalayas permits use in an application under its API terms when the original
+application link is kept unchanged and Himalayas is visibly attributed. The
+feed is cached server-side and is never called directly from browser code.
+Expired or suspicious listings must still be verified on the source page.
+
 ## Remotive job feed
 
 `remotive_data_source.py` reads the fixed public endpoint

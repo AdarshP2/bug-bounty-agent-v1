@@ -10,6 +10,7 @@ from typing import Any
 
 from .opportunity_models import Opportunity, normalize_ats_job
 from .remotive_data_source import fetch_remotive_jobs
+from .himalayas_data_source import HimalayasFetchError, fetch_himalayas_jobs
 
 
 OPPORTUNITY_FEED_CACHE_KEY = "public-feed/opportunities-v1.json"
@@ -75,6 +76,10 @@ def _decode(raw: bytes) -> list[Opportunity]:
 def _from_remotive(limit: int | None) -> list[Opportunity]:
     fetched_at = datetime.now(timezone.utc).isoformat()
     jobs = fetch_remotive_jobs(limit or 100)
+    try:
+        jobs += fetch_himalayas_jobs(limit or 100, country="India")
+    except HimalayasFetchError:
+        pass
     return [
         Opportunity(
             opportunity_id=f"remotive:{job.job_id}", title=job.title, organization=job.company,

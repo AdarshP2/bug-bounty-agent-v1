@@ -13,6 +13,7 @@ import boto3
 from .opportunity_feed_cache import encode_feed
 from .opportunity_models import Opportunity
 from .remotive_data_source import fetch_remotive_jobs
+from .himalayas_data_source import fetch_himalayas_jobs, HimalayasFetchError
 
 
 def handler(_: dict[str, Any], __: Any) -> dict[str, int | str]:
@@ -21,6 +22,10 @@ def handler(_: dict[str, Any], __: Any) -> dict[str, int | str]:
         raise RuntimeError("PUBLIC_FEED_CACHE_BUCKET is required")
 
     jobs = fetch_remotive_jobs(100)
+    try:
+        india_jobs = fetch_himalayas_jobs(100, country="India")
+    except HimalayasFetchError:
+        india_jobs = []
     client = boto3.client("s3")
     client.put_object(
         Bucket=bucket,
@@ -46,7 +51,7 @@ def handler(_: dict[str, Any], __: Any) -> dict[str, int | str]:
             trust_score=70,
             description_text=job.description_text,
         )
-        for job in jobs
+        for job in jobs + india_jobs
     ]
     client.put_object(
         Bucket=bucket,
@@ -55,4 +60,8 @@ def handler(_: dict[str, Any], __: Any) -> dict[str, int | str]:
         ContentType="application/json",
         ServerSideEncryption="AES256",
     )
-    return {"remotive_jobs": len(jobs), "opportunities": len(opportunities)}
+    return {
+        "remotive_jobs": len(jobs),
+        "himalayas_jobs": len(india_jobs),
+        "opportunities": len(opportunities),
+    }
