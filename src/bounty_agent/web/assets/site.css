@@ -54,6 +54,8 @@ h1 span { color: var(--green); }
 h2 { margin-bottom: 0; font: 700 22px Manrope, sans-serif; letter-spacing: -.6px; }
 .read-only { border: 1px solid #dcebe1; border-radius: 20px; padding: 7px 10px; color: var(--green); background: #f5faf6; font: 500 9px "DM Mono", monospace; white-space: nowrap; }
 .tabs { display: flex; gap: 5px; margin: 27px 0 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.source-freshness { display: flex; align-items: center; gap: 7px; margin: -10px 0 20px; color: #748078; font-size: 11px; line-height: 1.5; }
+.source-freshness::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #66ae82; box-shadow: 0 0 0 3px #e7f4eb; }
 .tab { flex: 0 0 auto; border: 0; border-radius: 7px; padding: 9px 13px; background: transparent; color: #68766f; font: 600 12px "DM Sans", sans-serif; cursor: pointer; }
 .tab:hover { color: var(--green); background: #f2f8f4; }
 .tab.active { color: #17613f; background: var(--mint); }

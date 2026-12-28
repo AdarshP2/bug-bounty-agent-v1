@@ -1,10 +1,33 @@
 const form = document.querySelector("#search-form");
 const statusMessage = document.querySelector("#status");
 const results = document.querySelector("#results");
+const sourceFreshness = document.querySelector("#source-freshness");
 const tabs = [...document.querySelectorAll(".tab")];
 const platformOptions = [...document.querySelectorAll(".platform-option")];
 const searchButton = form.querySelector(".search-button");
 let activeKind = "opportunities";
+
+const refreshPolicyByKind = {
+  opportunities: "Combined public feeds · refreshed daily; India searches use a cached hourly Himalayas refresh.",
+  jobs: "Public job feeds · refreshed daily; India searches use a cached hourly Himalayas refresh.",
+  bounties: "Public program snapshots · checked when searched and cached briefly to respect source limits.",
+  github: "GitHub public issues · checked when searched and cached briefly by the service.",
+  opire: "Opire public rewards · checked when searched and cached briefly by the service.",
+};
+
+function updateFreshness(kind, items = []) {
+  const timestamps = items
+    .map((item) => item.fetched_at)
+    .filter((value) => typeof value === "string")
+    .map((value) => new Date(value))
+    .filter((value) => !Number.isNaN(value.getTime()));
+  if (!timestamps.length) {
+    sourceFreshness.textContent = `Data freshness: ${refreshPolicyByKind[kind]}`;
+    return;
+  }
+  const latest = new Date(Math.max(...timestamps.map((value) => value.getTime())));
+  sourceFreshness.textContent = `Latest source data: ${latest.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · ${refreshPolicyByKind[kind]}`;
+}
 
 const endpointByKind = {
   opportunities: "/api/opportunities",
@@ -31,6 +54,7 @@ function setKind(kind) {
   results.replaceChildren();
   statusMessage.classList.remove("error");
   statusMessage.textContent = "Choose a search type and add any preferences to get started.";
+  updateFreshness(kind);
 }
 
 function addText(parent, tagName, className, value) {
@@ -117,6 +141,7 @@ function resultDetails(kind, item) {
 
 function renderResults(kind, items) {
   results.replaceChildren();
+  updateFreshness(kind, items);
   for (const item of items) {
     const details = resultDetails(kind, item);
     const card = document.createElement("article");
@@ -193,6 +218,8 @@ for (const option of platformOptions) {
     option.setAttribute("aria-pressed", String(selected));
   });
 }
+
+updateFreshness(activeKind);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
