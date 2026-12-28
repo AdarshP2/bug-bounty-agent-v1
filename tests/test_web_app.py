@@ -76,7 +76,7 @@ class WebAppTests(unittest.TestCase):
         discover.assert_called_once()
         profile = discover.call_args.args[0]
         self.assertEqual(profile.skills, ("Python",))
-        self.assertEqual(discover.call_args.kwargs["job_loader"].__name__, "fetch_cached_remotive_jobs")
+        self.assertEqual(discover.call_args.kwargs["job_loader"].__name__, "load_jobs")
 
     def test_rejects_credentials_and_invalid_search_payloads(self):
         extra_field = self.client.post(
