@@ -26,6 +26,7 @@ from .models import PLATFORMS, Program, normalize_program
 from .opire_data_source import OpireFetchError, fetch_opire_rewards
 from .opportunity_feed_cache import OpportunityFeedError, fetch_cached_opportunities
 from .opportunity_workflow import match_opportunities
+from .location_matching import location_matches
 from .remotive_data_source import RemotiveFetchError
 from .remotive_feed_cache import PublicFeedCacheError, fetch_cached_remotive_jobs
 from .source_catalog import list_sources
@@ -200,8 +201,11 @@ async def opportunities(request: Request) -> JSONResponse:
         job_types=_terms(payload, "job_types"),
     )
     limit = _limit(payload)
+    include_india = any(location_matches(term, "India") for term in profile.locations)
     matches = await run_in_threadpool(
-        lambda: match_opportunities(fetch_cached_opportunities(), profile, limit=limit)
+        lambda: match_opportunities(
+            fetch_cached_opportunities(include_india=include_india), profile, limit=limit
+        )
     )
     return JSONResponse(
         {
