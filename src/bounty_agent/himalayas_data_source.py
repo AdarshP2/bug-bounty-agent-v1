@@ -10,6 +10,7 @@ import re
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from .cache import ttl_cache
 from .remotive_data_source import RemoteJob
 
 
@@ -21,6 +22,7 @@ class HimalayasFetchError(RuntimeError):
     """Raised when the public Himalayas response is unavailable or malformed."""
 
 
+@ttl_cache(ttl_seconds=60 * 60, max_entries=3)
 def fetch_himalayas_jobs(
     limit: int = 100,
     *,
